@@ -1,0 +1,10 @@
+{
+  "name": "PROJECT KING",
+  "short_name": "Project King",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0d11",
+  "theme_color": "#101014",
+  "description": "Private offline fitness and discipline tracker",
+  "icons": []
+}
