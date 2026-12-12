@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="description" content="Private offline fitness and discipline tracker">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>PROJECT KING</title>
+<style>
+:root{--bg:#0d0d11;--panel:#17171e;--panel2:#202029;--line:#30303a;--gold:#e8bd59;--muted:#a4a4b1;--text:#f5f4f1;--green:#72d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25202a 0,#0d0d11 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:20px 16px 46px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:800}.date{font-size:12px;color:var(--muted)}
+.hero{border:1px solid #55452a;background:linear-gradient(135deg,#262017,#17171e 65%);border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.hero:after{content:"♛";position:absolute;right:18px;top:3px;font-size:100px;color:#e8bd5912;pointer-events:none}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800}.day{font-size:42px;font-weight:850;letter-spacing:-2px;margin:6px 0 0}.sub{color:var(--muted);font-size:13px}
+.rankrow{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:12px}.rank{font-size:20px;font-weight:850;color:var(--gold)}.xp{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.bar{height:8px;border-radius:20px;background:#38333a;margin-top:9px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b88632,#f4d889);border-radius:20px;transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;min-width:0}
+.metriclabel{color:var(--muted);font-size:12px}.metric{font-size:25px;font-weight:800;margin-top:5px}.metric small{font-size:12px;color:var(--muted);font-weight:500}
+.section{font-size:14px;font-weight:800;letter-spacing:.4px;margin:22px 2px 10px}.formrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:11px 13px;font-weight:700;cursor:pointer}.btn.primary{background:var(--gold);color:#17130b;border-color:var(--gold)}.btn.active{border-color:var(--gold);color:var(--gold);background:#2a2418}
+input,select{background:#101015;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px;font:inherit;min-width:0}input[type=number]{width:120px}input[type=date]{width:auto}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #292932}.field:last-child{border:0}.field strong{font-size:14px}.field span{font-size:12px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.report{white-space:pre-line;line-height:1.65;font-size:13px;color:#d8d6d1}
+.nav{display:flex;gap:8px;overflow:auto;margin:16px 0}.nav button{white-space:nowrap}.hidden{display:none!important}.toast{color:var(--green);font-size:12px;min-height:18px;margin-top:8px}
+footer{text-align:center;color:#6f6f7b;font-size:11px;margin-top:26px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><div class="brand">♛ PROJECT KING</div><div class="date" id="todayLabel"></div></div><div class="formrow"><button class="btn" id="exportBtn">Export backup</button><button class="btn" id="importBtn">Import</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+ <section class="hero">
+  <div class="kicker">YOUR PERSONAL LEVEL-UP JOURNEY</div>
+  <div class="day" id="dayCount">DAY 1</div><div class="sub" id="journeySub">One day at a time. Compete with yesterday's you.</div>
+  <div class="rankrow"><div><div class="sub">CURRENT RANK</div><div class="rank" id="rankName">ROOKIE</div></div><div class="xp" id="xpText">0 XP</div></div>
+  <div class="bar"><span id="xpBar"></span></div><div class="sub" id="nextRank" style="margin-top:7px">100 XP to PRO</div>
+ </section>
+ <div class="grid">
+  <div class="card"><div class="metriclabel">GYM DAYS</div><div class="metric" id="gymMetric">0</div></div>
+  <div class="card"><div class="metriclabel">RUNS</div><div class="metric" id="runMetric">0</div></div>
+  <div class="card"><div class="metriclabel">TOTAL STEPS</div><div class="metric" id="stepsMetric">0</div></div>
+  <div class="card"><div class="metriclabel">MASTURBATION LOGS</div><div class="metric" id="mastMetric">0</div></div>
+ </div>
+ <div class="nav"><button class="btn active" data-tab="daily">Daily log</button><button class="btn" data-tab="report">Monthly report</button><button class="btn" data-tab="settings">Settings</button></div>
+ <section id="daily">
+  <div class="section">DAILY CHECK-IN</div>
+  <div class="card">
+   <div class="field"><strong>Choose day</strong><input type="date" id="logDate"></div>
+   <div class="field"><div><strong>Gym session</strong><br><span>+20 XP when checked</span></div><input type="checkbox" id="gym" aria-label="Gym session"></div>
+   <div class="field"><div><strong>Running session</strong><br><span>+15 XP when checked</span></div><input type="checkbox" id="run" aria-label="Running session"></div>
+   <div class="field"><div><strong>Walking / running steps</strong><br><span>8,000 steps = +10 XP · 10,000 = +15 XP</span></div><input type="number" id="steps" min="0" max="100000" step="100" placeholder="e.g. 8500"></div>
+   <div class="field"><div><strong>Masturbation count</strong><br><span>Private log · not treated as a failure</span></div><input type="number" id="mast" min="0" max="50" step="1" placeholder="0"></div>
+   <div class="field"><div><strong>Intentional self-control</strong><br><span>+10 XP for following your own intention today</span></div><input type="checkbox" id="intent" aria-label="Followed my intention"></div>
+   <div class="formrow" style="margin-top:14px"><button class="btn primary" id="saveBtn">Save this day</button><button class="btn" id="clearBtn">Clear day</button></div><div class="toast" id="toast"></div>
+  </div>
+  <p class="note">Your records stay on this device in this browser. Masturbation frequency is only tracked as a personal data point; it is not used to shame you or determine your worth. “Intentional self-control” means following a goal you chose, not necessarily abstaining.</p>
+  <div class="section">RANK LADDER</div><div class="card" id="rankList"></div>
+ </section>
+ <section id="report" class="hidden">
+  <div class="section">MONTHLY REPORT</div><div class="card">
+   <div class="field"><strong>Select month</strong><input type="month" id="reportMonth"></div>
+   <div class="report" id="reportText" style="margin-top:14px"></div>
+   <div class="formrow" style="margin-top:14px"><button class="btn primary" id="downloadReport">Download report</button></div>
+  </div>
+ </section>
+ <section id="settings" class="hidden">
+  <div class="section">JOURNEY SETTINGS</div><div class="card">
+   <div class="field"><div><strong>Journey start date</strong><br><span>Day 1 begins on this date</span></div><input type="date" id="startDate"></div>
+   <div class="field"><div><strong>Daily step target</strong><br><span>Used for your personal progress view</span></div><select id="stepGoal"><option value="6000">6,000</option><option value="8000">8,000</option><option value="10000">10,000</option><option value="12000">12,000</option></select></div>
+   <div class="formrow" style="margin-top:14px"><button class="btn primary" id="saveSettings">Save settings</button></div><div class="toast" id="settingsToast"></div>
+   <p class="note">Ranks are based on activity XP: gym, running, steps and intentional self-control. Masturbation frequency is reported separately, because lower frequency is not automatically healthier.</p>
+  </div>
+ </section>
+ <footer>PROJECT KING · Private by design · Your data stays in this browser</footer>
+</div>
+<script>
+const KEY='projectKingOffline_v1';
+const defaults={start:'2026-12-14',stepGoal:8000,days:{}};
+let data=load();
+function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){return {...defaults};}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function localISO(d=new Date()){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+function parseDate(s){return new Date(s+'T12:00:00')}
+function dayNum(){let diff=Math.floor((parseDate(localISO())-parseDate(data.start))/86400000);return Math.max(1,diff+1)}
+function rankFor(xp){let ranks=[['ROOKIE',0,100],['PRO',100,250],['ELITE',250,450],['SIGMA',450,700],['KING',700,1000],['LEGEND',1000,Infinity]];return ranks.find(r=>xp>=r[1]&&xp<r[2])||ranks[0]}
+function xpFor(d){if(!d)return 0;let x=0;if(d.gym)x+=20;if(d.run)x+=15;if((+d.steps||0)>=10000)x+=15;else if((+d.steps||0)>=8000)x+=10;if(d.intent)x+=10;return x}
+function allDates(){return Object.keys(data.days).sort()}
+function totalXP(){return allDates().reduce((s,k)=>s+xpFor(data.days[k]),0)}
+function updateDashboard(){
+ let xp=totalXP(),r=rankFor(xp),next=r[2]===Infinity?null:r[2];
+ document.getElementById('dayCount').textContent='DAY '+dayNum();
+ document.getElementById('journeySub').textContent='Started '+data.start+' · Keep showing up.';
+ document.getElementById('rankName').textContent=r[0];document.getElementById('xpText').textContent=xp+' XP';
+ let base=r[1],span=(r[2]===Infinity?0:r[2]-base);document.getElementById('xpBar').style.width=span?Math.min(100,(xp-base)/span*100)+'%':'100%';
+ document.getElementById('nextRank').textContent=next===null?'Top rank reached':(next-xp)+' XP to '+(['ROOKIE','PRO','ELITE','SIGMA','KING','LEGEND'][['ROOKIE','PRO','ELITE','SIGMA','KING','LEGEND'].indexOf(r[0])+1]||'next rank');
+ let vals=allDates().map(k=>data.days[k]);document.getElementById('gymMetric').textContent=vals.filter(d=>d.gym).length;document.getElementById('runMetric').textContent=vals.filter(d=>d.run).length;document.getElementById('stepsMetric').textContent=vals.reduce((s,d)=>s+(+d.steps||0),0).toLocaleString();document.getElementById('mastMetric').textContent=vals.reduce((s,d)=>s+(+d.mast||0),0);
+}
+function loadDay(date){let d=data.days[date]||{};document.getElementById('gym').checked=!!d.gym;document.getElementById('run').checked=!!d.run;document.getElementById('steps').value=d.steps??'';document.getElementById('mast').value=d.mast??'';document.getElementById('intent').checked=!!d.intent;}
+function saveDay(){let date=document.getElementById('logDate').value;if(!date)return;let d={gym:document.getElementById('gym').checked,run:document.getElementById('run').checked,steps:Math.max(0,+document.getElementById('steps').value||0),mast:Math.max(0,+document.getElementById('mast').value||0),intent:document.getElementById('intent').checked};if(!d.gym&&!d.run&&!d.steps&&!d.mast&&!d.intent)delete data.days[date];else data.days[date]=d;persist();updateDashboard();document.getElementById('toast').textContent='Saved for '+date+' · '+xpFor(d)+' XP earned';}
+function monthReport(month){let entries=allDates().filter(k=>k.startsWith(month)).map(k=>[k,data.days[k]]);let gym=entries.filter(x=>x[1].gym).length,run=entries.filter(x=>x[1].run).length,steps=entries.reduce((s,x)=>s+(+x[1].steps||0),0),mast=entries.reduce((s,x)=>s+(+x[1].mast||0),0),intent=entries.filter(x=>x[1].intent).length,xp=entries.reduce((s,x)=>s+xpFor(x[1]),0),avg=entries.length?Math.round(steps/entries.length):0;
+ let best=entries.length?Math.max(...entries.map(x=>+x[1].steps||0)):0,active=entries.filter(x=>x[1].gym||x[1].run||(+x[1].steps||0)>0).length;
+ return `DAYS LOGGED: ${entries.length}\\nGYM SESSIONS: ${gym}\\nRUNNING SESSIONS: ${run}\\nTOTAL STEPS: ${steps.toLocaleString()}\\nAVERAGE STEPS / LOGGED DAY: ${avg.toLocaleString()}\\nBEST STEP DAY: ${best.toLocaleString()}\\nMASTURBATION COUNT: ${mast}\\nINTENTIONAL DAYS: ${intent}\\nACTIVITY DAYS: ${active}\\nXP EARNED THIS MONTH: ${xp}\\nMONTH-END RANK FROM MONTH XP: ${rankFor(xp)[0]}\\n\\nKeep the data honest. Use the report to spot patterns, not to judge yourself.`;
+}
+function renderReport(){let m=document.getElementById('reportMonth').value;document.getElementById('reportText').textContent=monthReport(m);}
+function showTab(tab){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['daily','report','settings'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==tab));if(tab==='report')renderReport();}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.getElementById('logDate').value=localISO();document.getElementById('logDate').addEventListener('change',e=>loadDay(e.target.value));loadDay(localISO());
+document.getElementById('saveBtn').addEventListener('click',saveDay);
+document.getElementById('clearBtn').addEventListener('click',()=>{let d=document.getElementById('logDate').value;delete data.days[d];persist();loadDay(d);updateDashboard();document.getElementById('toast').textContent='Entry cleared.';});
+document.getElementById('todayLabel').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+document.getElementById('reportMonth').value=localISO().slice(0,7);document.getElementById('reportMonth').addEventListener('change',renderReport);
+document.getElementById('downloadReport').addEventListener('click',()=>{let m=document.getElementById('reportMonth').value;download('project-king-'+m+'.txt',monthReport(m));});
+function download(name,content,type='text/plain'){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+document.getElementById('exportBtn').addEventListener('click',()=>download('project-king-backup.json',JSON.stringify(data,null,2),'application/json'));
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!v.days||typeof v.days!=='object')throw Error();data={...defaults,...v};persist();loadDay(document.getElementById('logDate').value);updateDashboard();alert('Backup imported.');}catch(err){alert('That backup file could not be read.');}e.target.value='';});
+document.getElementById('startDate').value=data.start;document.getElementById('stepGoal').value=String(data.stepGoal);
+document.getElementById('saveSettings').addEventListener('click',()=>{data.start=document.getElementById('startDate').value||defaults.start;data.stepGoal=+document.getElementById('stepGoal').value||8000;persist();updateDashboard();document.getElementById('settingsToast').textContent='Settings saved.';});
+document.getElementById('rankList').innerHTML=[['ROOKIE','0–99 XP'],['PRO','100–249 XP'],['ELITE','250–449 XP'],['SIGMA','450–699 XP'],['KING','700–999 XP'],['LEGEND','1,000+ XP']].map(x=>`<div class="field"><strong>${x[0]}</strong><span>${x[1]}</span></div>`).join('');
+updateDashboard();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
